@@ -1,5 +1,6 @@
 import pygame
 import math
+import random
 
 # Open a window
 pygame.init()
@@ -24,7 +25,20 @@ direction_y = 0
 turn_speed = 0.08
 deceleration_distance = 150
 
-spine_points = [(circle_x - i * 8, circle_y) for i in range(30)]
+spine_points = [(circle_x - i * 8, circle_y) for i in range(70)]
+
+
+state = "follow"
+last_mouse_pos = pygame.mouse.get_pos()
+last_mouse_activity = pygame.time.get_ticks()
+wander_x = circle_x
+wander_y = circle_y
+wander_target_set = False
+rest_start_time = 0
+rest_duration = 4000
+last_wander_time = pygame.time.get_ticks()
+
+
 
 is_running = True
 
@@ -35,6 +49,46 @@ while is_running:
 
     screen.fill((0, 0, 0))
     target_x, target_y = pygame.mouse.get_pos()
+
+    #activity detection
+    current_mouse_pos = (target_x, target_y)
+
+    if current_mouse_pos != last_mouse_pos:
+        last_mouse_activity = pygame.time.get_ticks()
+        state = "follow"
+
+    elif (
+        pygame.time.get_ticks() - last_mouse_activity > 3000 and state == "follow"
+    ):
+        state = "wander"
+
+    last_mouse_pos = current_mouse_pos
+
+    if state == "wander":
+        current_time = pygame.time.get_ticks()
+        if not wander_target_set:
+            wander_x = random.randint(0, 1280)
+            wander_y = random.randint(0, 720)
+            wander_target_set = True
+            
+
+        if state == "rest":
+            current_time = pygame.time.get_ticks()
+
+            if current_time - rest_start_time >= rest_duration:
+                state = "wander"
+                wander_target_set = False
+    print(
+    f"State: {state} | "
+    f"Mouse: {current_mouse_pos} | "
+    f"Last activity: {last_mouse_activity}"
+)
+
+    if state == "follow":
+        target_x, target_y = pygame.mouse.get_pos()
+    elif state == "wander":
+        target_x = wander_x
+        target_y = wander_y
 
     # Calculate distance and direction to target
     dx = target_x - circle_x
@@ -67,6 +121,11 @@ while is_running:
         circle_x += direction_x * move_distance
         circle_y += direction_y * move_distance
 
+    elif state == "wander":
+        state = "rest"
+        wander_target_set = False
+        rest_start_time = pygame.time.get_ticks()
+
     # Update spine history only after moving 8 pixels
     if math.hypot(
         circle_x - spine_points[0][0],
@@ -93,20 +152,14 @@ while is_running:
 
             pygame.draw.line(
                 screen,
-                (255, 255, 255),
+                (230, 230, 230),
                 (x2, y2),
                 (end_x, end_y),
                 2
             )
 
     # Draw backbone
-    pygame.draw.lines(screen, (255, 255, 255), False, spine_points, 3)
-
-    # Draw head placeholder
-    pygame.draw.circle(
-        screen, (255, 0, 0),
-        (int(circle_x), int(circle_y)), radius
-    )
+    pygame.draw.lines(screen, (230, 230, 230), False, spine_points, 3)
 
     clock.tick(60)
     pygame.display.flip()
