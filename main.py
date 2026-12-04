@@ -144,19 +144,34 @@ while is_running:
 
         angle = math.atan2(dy, dx)
         rib_angle = angle + math.pi / 2
-        rib_length = 25
+        t = i / (len(spine_points) - 1)
+        rib_length = 8 + 30 * math.sin(t * math.pi)
 
         for side in [-1, 1]:
             end_x = x2 + math.cos(rib_angle) * rib_length * side
             end_y = y2 + math.sin(rib_angle) * rib_length * side
 
+            curve_angle = rib_angle + side * math.log(1 + t) * 0.5
+            curve_length = rib_length * 0.5
+
+            mid_x = x2 + math.cos(curve_angle) * curve_length * side
+            mid_y = y2 + math.sin(curve_angle) * curve_length * side
+
+            outer_angle = rib_angle + side * 0.35
+
+            end_x = x2 + math.cos(outer_angle) * curve_length * side
+            end_y = y2 + math.sin(outer_angle) * curve_length * side
+
             pygame.draw.line(
-                screen,
-                (230, 230, 230),
-                (x2, y2),
-                (end_x, end_y),
-                2
+                screen, (230, 230, 230),
+                (x2, y2), (mid_x, mid_y), 2
             )
+
+            pygame.draw.line(
+                screen, (230, 230, 230),
+                (mid_x, mid_y), (end_x, end_y), 2
+            )
+
 
     # Draw backbone
     pygame.draw.lines(screen, (230, 230, 230), False, spine_points, 3)
