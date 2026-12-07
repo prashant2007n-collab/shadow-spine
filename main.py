@@ -38,9 +38,6 @@ rest_start_time = 0
 rest_duration = 4000
 last_wander_time = pygame.time.get_ticks()
 
-leg_positions = [0.2, 0.4, 0.65, 0.85]
-
-gait_phase = 0
 
 
 is_running = True
@@ -75,17 +72,13 @@ while is_running:
             wander_target_set = True
             
 
-        if state == "rest":
+    if state == "rest":
             current_time = pygame.time.get_ticks()
 
             if current_time - rest_start_time >= rest_duration:
                 state = "wander"
                 wander_target_set = False
-    print(
-    f"State: {state} | "
-    f"Mouse: {current_mouse_pos} | "
-    f"Last activity: {last_mouse_activity}"
-)
+
 
     if state == "follow":
         target_x, target_y = pygame.mouse.get_pos()
@@ -101,6 +94,9 @@ while is_running:
     if distance > 0:
         desired_x = dx / distance
         desired_y = dy / distance
+
+        move_angle = math.atan2(desired_y, desired_x)
+
 
         direction_x += (desired_x - direction_x) * turn_speed
         direction_y += (desired_y - direction_y) * turn_speed
@@ -124,7 +120,6 @@ while is_running:
         circle_x += direction_x * move_distance
         circle_y += direction_y * move_distance
 
-        gait_phase += move_distance * 0.12
 
     elif state == "wander":
         state = "rest"
@@ -180,52 +175,6 @@ while is_running:
 
     # Draw backbone
     pygame.draw.lines(screen, (230, 230, 230), False, spine_points, 3)
-
-    for leg_id, position in enumerate(leg_positions):
-
-        index = int(position * (len(spine_points) - 1))
-
-        x, y = spine_points[index]
-
-        prev_x, prev_y = spine_points[index - 1]
-        next_x, next_y = spine_points[index + 1]
-        body_angle = math.atan2(
-            next_y - prev_y,
-            next_x - prev_x
-        )
-
-        for side in [-1, 1]:
-            phase = gait_phase + leg_id * math.pi + (side * math.pi)
-            leg_swing = math.sin(phase) * 0.45
-
-            leg_angle = body_angle + side * math.pi / 2 + leg_swing
-            
-            if leg_id in [0, 3]:
-                upper_length = 30
-                lower_length = 40
-            else:
-                upper_length = 50
-                lower_length = 55
-
-
-            knee_x = x + math.cos(leg_angle) * upper_length
-            knee_y = y + math.sin(leg_angle) * upper_length
-
-            foot_angle = leg_angle + side * 0.7
-
-            foot_x = knee_x + math.cos(foot_angle) * lower_length
-            foot_y = knee_y + math.sin(foot_angle) * lower_length
-
-
-            pygame.draw.line(
-                screen, (230, 230, 230),
-                (x, y), (knee_x, knee_y), 2
-            )
-
-            pygame.draw.line(
-                screen, (230, 230, 230),
-                (knee_x, knee_y), (foot_x, foot_y), 2
-            )
 
 
     
