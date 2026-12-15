@@ -25,7 +25,8 @@ direction_y = 0
 turn_speed = 0.08
 deceleration_distance = 150
 
-spine_points = [(circle_x - i * 8, circle_y) for i in range(70)]
+spine_length = 70
+spine_points = [(circle_x - i * 8, circle_y) for i in range(spine_length)]
 bones = []
 bone_spawn_delay = 3000
 last_bone_spawn = pygame.time.get_ticks()
@@ -142,13 +143,26 @@ while is_running:
         wander_target_set = False
         rest_start_time = pygame.time.get_ticks()
 
+    for bone in bones[:]:
+        bone_x, bone_y = bone
+        distance_to_bone = math.hypot(
+            circle_x - bone_x,
+            circle_y - bone_y,
+        )
+
+        if distance_to_bone < radius:
+            bones.remove(bone)
+            spine_length += 5
+
     # Update spine history only after moving 8 pixels
     if math.hypot(
         circle_x - spine_points[0][0],
         circle_y - spine_points[0][1]
     ) >= 8:
         spine_points.insert(0, (circle_x, circle_y))
-        spine_points.pop()
+
+        if len(spine_points) > spine_length:
+            spine_points.pop()
 
 
     for bone_x, bone_y in bones:
