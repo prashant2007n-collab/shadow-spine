@@ -26,6 +26,9 @@ turn_speed = 0.08
 deceleration_distance = 150
 
 spine_points = [(circle_x - i * 8, circle_y) for i in range(70)]
+bones = []
+bone_spawn_delay = 3000
+last_bone_spawn = pygame.time.get_ticks()
 
 
 state = "follow"
@@ -39,15 +42,28 @@ rest_duration = 4000
 last_wander_time = pygame.time.get_ticks()
 
 
-
 is_running = True
 
 while is_running:
+
+    
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             is_running = False
 
     screen.fill((0, 0, 0))
+
+    ##bone spawn logic
+    current_time = pygame.time.get_ticks()
+
+    if current_time - last_bone_spawn >= bone_spawn_delay:
+        bone_x = random.randint(30, 1250)
+        bone_y = random.randint(30, 690)
+
+        bones.append((bone_x, bone_y))
+        last_bone_spawn = current_time
+
+
     target_x, target_y = pygame.mouse.get_pos()
 
     #activity detection
@@ -133,6 +149,16 @@ while is_running:
     ) >= 8:
         spine_points.insert(0, (circle_x, circle_y))
         spine_points.pop()
+
+
+    for bone_x, bone_y in bones:
+        pygame.draw.line(
+            screen, (240, 240, 240),
+            (bone_x - 10, bone_y),
+            (bone_x + 10, bone_y),5
+        )
+        pygame.draw.circle(screen, (240, 240, 240), (bone_x - 10, bone_y), 5)
+        pygame.draw.circle(screen, (240, 240, 240), (bone_x + 10, bone_y), 5)
 
     # Draw ribs
     for i in range(1, len(spine_points) - 1):
