@@ -41,6 +41,9 @@ wander_target_set = False
 rest_start_time = 0
 rest_duration = 4000
 last_wander_time = pygame.time.get_ticks()
+nom_text = ""
+nom_timer = 0
+font = pygame.font.Font(None, 32)
 
 
 is_running = True
@@ -152,6 +155,8 @@ while is_running:
 
         if distance_to_bone < radius:
             bones.remove(bone)
+            nom_text="NOM! NOM!"
+            nom_timer = pygame.time.get_ticks() + 800
             spine_length += 5
 
     # Update spine history only after moving 8 pixels
@@ -215,8 +220,12 @@ while is_running:
 
     # Draw backbone
     pygame.draw.lines(screen, (230, 230, 230), False, spine_points, 3)
-
-
+    if pygame.time.get_ticks() < nom_timer:
+        text_surface = font.render(nom_text, True, (255, 255, 255))
+        text_rect = text_surface.get_rect(
+            center = (int(circle_x), int(circle_y - radius - 25))
+        )
+        screen.blit(text_surface, text_rect)
     
     clock.tick(60)
     pygame.display.flip()
