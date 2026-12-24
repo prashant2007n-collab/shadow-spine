@@ -50,10 +50,10 @@ max_health = 690
 winning_score = 1000
 
 game_over = False
-game_won = True
+game_won = False
 
 poison_berries = []
-bone_marrow = []
+bone_marrows = []
 
 next_berry_spawn = pygame.time.get_ticks() + 5000
 next_marrow_spawn = pygame.time.get_ticks() + 10000
@@ -69,6 +69,42 @@ while is_running:
             is_running = False
 
     screen.fill((0, 0, 0))
+
+    current_time = pygame.time.get_ticks()
+    #spawn poison berries
+    if current_time >= next_berry_spawn:
+        berry_x = random.randint(40, 1240)
+        berry_y = random.randint(40,680)
+
+        poison_berries.append({
+            "pos": (berry_x, berry_y),
+            "spawn_time" : current_time
+        })
+
+        next_berry_spawn = current_time + random.randint(4000, 7000)
+
+    #Spawn bone marrows every 8-12 seconds
+    if current_time >= next_marrow_spawn:
+        marrow_x = random.randint(40, 1240)
+        marrow_y = random.randint(40, 680)
+
+        bone_marrows.append({
+            "pos": (marrow_x, marrow_y),
+            "spawn_time": current_time
+        })
+
+        next_marrow_spawn = current_time + random.randint(8000, 12000)
+
+    #disapperance of marrows and berries
+    poison_berries = [
+        berry for berry in poison_berries
+        if current_time - berry["spawn_time"] < 20000
+    ]
+
+    bone_marrows = [
+        marrow for marrow in bone_marrows
+        if current_time - marrow["spawn_time"] < 10000
+    ]
 
     ##bone spawn logic
     current_time = pygame.time.get_ticks()
@@ -159,12 +195,41 @@ while is_running:
         wander_target_set = False
         rest_start_time = pygame.time.get_ticks()
 
+    #detect berry
+    for berry in poison_berries[:]:
+        berry_x, berry_y = berry["pos"]
+
+        distance = math.hypot(
+            circle_x - berry_x,
+            circle_y - berry_y
+        )
+
+        if distance < radius + 12:
+            health = max (0, health - 50)
+            poison_berries.remove(berry)
+
+    #Bone marrow detection
+    for marrow in bone_marrows[:]:
+        marrow_x, marrow_y = marrow["pos"]
+
+        distance = math.hypot(
+            circle_x - marrow_x,
+            circle_y - marrow_y
+        )
+
+        if distance < radius + 12:
+            health = min(max_health, health + 30)
+            bone_marrows.remove(marrow)
+
+
     for bone in bones[:]:
         bone_x, bone_y = bone
         distance_to_bone = math.hypot(
             circle_x - bone_x,
             circle_y - bone_y,
         )
+
+
 
         if distance_to_bone < radius:
             bones.remove(bone)
@@ -235,6 +300,15 @@ while is_running:
     # Draw backbone
     pygame.draw.lines(screen, (230, 230, 230), False, spine_points, 3)
 
+    for berry in poison_berries:
+        x, y = berry["pos"]
+        pygame.draw.circle(screen, (180, 30 , 70), (x, y), 12)
+
+    for marrow in bone_marrows:
+        x, y = marrow["pos"]
+        pygame.draw.circle(screen, (240, 220, 170), (x, y), 12)
+
+
     if state == "wander":
         message = "don't leave boss"
     elif state == "rest":
@@ -261,6 +335,26 @@ while is_running:
 
     score_text = font.render(f"Score: {score}", True, (255, 255, 255)) 
     screen.blit(score_text, (20, 20))
+
+    bar_x = 20
+    bar_y = 60
+    bar_width = 250
+    bar_height = 20
+
+    pygame.draw.rect(
+        screen, (70, 70, 70),
+        (bar_x, bar_y, bar_width, bar_height)
+    )
+
+    health_width = (health/max_health) * bar_width
+
+    hp_text = font.render(
+        f"HP: {health}/{max_health}",
+        True, (255, 255, 255)
+    )
+    screen.blit(hp_text, (bar_x + bar_width + 15, bar_y - 5))
+
+
 
     clock.tick(60)
     pygame.display.flip()
