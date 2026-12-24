@@ -44,6 +44,19 @@ last_wander_time = pygame.time.get_ticks()
 nom_text = ""
 nom_timer = 0
 font = pygame.font.Font(None, 32)
+score = 0
+health = 690
+max_health = 690
+winning_score = 1000
+
+game_over = False
+game_won = True
+
+poison_berries = []
+bone_marrow = []
+
+next_berry_spawn = pygame.time.get_ticks() + 5000
+next_marrow_spawn = pygame.time.get_ticks() + 10000
 
 
 is_running = True
@@ -155,6 +168,7 @@ while is_running:
 
         if distance_to_bone < radius:
             bones.remove(bone)
+            score  += 10
             nom_text="NOM! NOM!"
             nom_timer = pygame.time.get_ticks() + 800
             spine_length += 5
@@ -244,7 +258,10 @@ while is_running:
             center = (int(circle_x), int(circle_y - radius - 25))
         )
         screen.blit(text_surface, text_rect)
-    
+
+    score_text = font.render(f"Score: {score}", True, (255, 255, 255)) 
+    screen.blit(score_text, (20, 20))
+
     clock.tick(60)
     pygame.display.flip()
 
