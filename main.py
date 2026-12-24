@@ -220,6 +220,24 @@ while is_running:
 
     # Draw backbone
     pygame.draw.lines(screen, (230, 230, 230), False, spine_points, 3)
+
+    if state == "wander":
+        message = "don't leave boss"
+    elif state == "rest":
+        message = "zzz sleepy zzz"
+    else:
+        message = ""
+
+
+    if message:
+        text_surface = font.render(message,True, (180, 180, 180))
+        text_rect = text_surface.get_rect(
+            center = (int(circle_x), int(circle_y - radius - 30))  
+        )
+        screen.blit(text_surface, text_rect)
+
+
+
     if pygame.time.get_ticks() < nom_timer:
         text_surface = font.render(nom_text, True, (255, 255, 255))
         text_rect = text_surface.get_rect(
