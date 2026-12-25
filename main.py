@@ -45,12 +45,14 @@ nom_text = ""
 nom_timer = 0
 marrow_text = ""
 marrow_timer = 0
+ouch_text = ""
+ouch_timer = 0
 marrow_flash_until = 0
 font = pygame.font.Font(None, 32)
 score = 0
 health = 690
 max_health = 690
-winning_score = 10
+winning_score = 1000
 damage_flash_until = 0
 shrink_until = 0
 normal_spine_length = spine_length
@@ -71,34 +73,87 @@ while is_running:
     screen.fill((0, 0, 0))
 
     if game_over:
-        screen.fill((10, 10, 10))
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                is_running = False
+
+            elif event.type == pygame.KEYDOWN and event.key == pygame.K_r:
+                score = 0 
+                health = max_health
+
+                circle_x = 640
+                circle_y = 360
+
+                spine_length = 23
+                normal_spine_length = 23
+
+                spine_points = [
+                        (circle_x - i * 8, circle_y)
+                        for i in range(spine_length)
+                ]    
+
+                bones.clear()
+                poison_berries.clear()
+                bone_marrows.clear()
+
+                state = "follow"
+                direction_x = 1.0
+                direction_y = 0
+
+                wander_target_set = False
+
+                current_time = pygame.time.get_ticks()
+
+                last_bone_spawn = current_time
+                next_berry_spawn = current_time + 5000
+                next_marrow_spawn = current_time + 10000
+
+                damage_flash_until = 0
+                shrink_until = 0
+                marrow_flash_until = 0
+                nom_timer = 0
+                marrow_timer = 0
+
+                game_over = False
+                game_won = False
+
+        if not is_running:
+            break
+
+
+    if game_over:
 
         if game_won:
-            title = pygame.font.Font(None, 75)
-            message = title.render("HE GREW AND ATE YOU!!", True, (220, 50, 50))
-            screen.blit(message, message.get_rect(center=(640, 250)))
+                    
+                title = pygame.font.Font(None, 75)
+                message = title.render("HE GREW AND ATE YOU!!", True, (220, 50, 50))
+                screen.blit(message, message.get_rect(center=(640, 250)))
 
-            subtitle = font.render(
-                "Your pet became the predator.....", 
-                True, (255, 255, 255)
-            )
-            screen.blit(subtitle, subtitle.get_rect(center=(640, 340)))
+                subtitle = font.render(
+                    "Your pet became the predator.....", 
+                    True, (255, 255, 255)
+                )
+                screen.blit(subtitle, subtitle.get_rect(center=(640, 340)))
+
 
         else:
-            title = pygame.font.Font(None, 100)
-            message = title.render("R.I.P. SPINEY", True, (220, 30, 30))
-            screen.blit(message, message.get_rect(center=(640, 180)))
+                title = pygame.font.Font(None, 100)
+                message = title.render("R.I.P. SPINEY", True, (220, 30, 30))
+                screen.blit(message, message.get_rect(center=(640, 180)))
 
-            #simple coffin
-            pygame.draw.rect(screen, (110, 70, 40), (540, 300, 200, 280))
-            pygame.draw.rect(screen, (180, 140, 90), (540, 300, 200, 280), 5)
+                #simple coffin
+                pygame.draw.rect(screen, (110, 70, 40), (540, 300, 200, 280))
+                pygame.draw.rect(screen, (180, 140, 90), (540, 300, 200, 280), 5)
 
-            #skull
-            pygame.draw.circle(screen, (230, 230, 210), (640, 365), 48)
-            pygame.draw.rect(screen, (230, 230, 210), (615, 400, 50, 35))
-            pygame.draw.circle(screen, (20, 20, 20), (622, 365), 9)
-            pygame.draw.circle(screen, (20, 20, 20), (658, 365), 9)
+                #skull
+                pygame.draw.circle(screen, (230, 230, 210), (640, 365), 48)
+                pygame.draw.rect(screen, (230, 230, 210), (615, 400, 50, 35))
+                pygame.draw.circle(screen, (20, 20, 20), (622, 365), 9)
+                pygame.draw.circle(screen, (20, 20, 20), (658, 365), 9)
 
+
+
+            
         restart_text = font.render(
             "Press R to revive and get a new pet", 
             True, (255, 255, 255)
@@ -107,31 +162,11 @@ while is_running:
 
         pygame.display.flip()
         clock.tick(60)
-
         continue
 
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             is_running = False
-
-        if game_over and event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_r:
-                #restart
-                score = 0
-                health = max_health
-                spine_length = 23
-                circle_x
-                circle_y
-
-                bones.clear()
-                poison_berries.clear()
-                bone_marrows.clear()
-
-                spine_points = [(circle_x - i * 8, circle_y)
-                                for i in range (spine_length)]
-                game_over = False
-                game_won = False
-
 
 
     current_time = pygame.time.get_ticks()
@@ -269,20 +304,28 @@ while is_running:
         )
 
         if distance < radius + 12:
-            health = max (0, health - 50)
+            health = max (0, health - 200)
+            score = max(0, score - 20)
             poison_berries.remove(berry)
 
             damage_flash_until = pygame.time.get_ticks() + 1000
-            shrink_until = pygame.time.get_ticks() + 2000
-            spine_length -= 5
-            normal_spine_length -= 5
+            shrink_until = pygame.time.get_ticks() + 1000
+            
+            spine_length = max(10, spine_length - 10)
+            normal_spine_length = max(10, normal_spine_length - 10)
+            spine_points = spine_points[:spine_length]
 
-            spine_length = max(20, spine_length - 10)
+            ouch_text = "OUCH!!"
+            ouch_timer = pygame.time.get_ticks() + 1000
+            damage_flash_until = pygame.time.get_ticks() + 1000
 
-        if pygame.time.get_ticks() >= shrink_until:
-            if spine_length < normal_spine_length:
-                spine_length += 1
 
+
+    if pygame.time.get_ticks() >= shrink_until:
+        if (pygame.time.get_ticks() // 150) % 2 == 0:
+            spine_color = (255, 40, 40)
+        else:
+            spine_color = (230, 230, 230)
 
 ###spiney is eating
 
@@ -301,7 +344,7 @@ while is_running:
 
             marrow_text = "YUM! YUM!"
             marrow_timer = pygame.time.get_ticks() + 800
-            marrow_flash_until = pygame.time.get_ticks()
+            marrow_flash_until = pygame.time.get_ticks() + 500
             spine_length += 3
             normal_spine_length += 3
 
@@ -322,6 +365,17 @@ while is_running:
             nom_timer = pygame.time.get_ticks() + 800
             spine_length += 5
             normal_spine_length += 5
+
+
+        if pygame.time.get_ticks() < ouch_timer:
+            text_surface = font.render(
+                ouch_text, True, (255, 50, 50)
+            )
+            text_rect = text_surface.get_rect(
+                center = (int(circle_x), int(circle_y - radius - 55))
+            )
+
+            screen.blit(text_surface, text_rect)        
 
 
 
