@@ -55,7 +55,7 @@ More updates may come in the future!
 
 ## Demo
 
-[Watch Gameplay](https://github.com/prashant2007n-collab/shadow-spine/tree/main/demoandscreenshots/screenshots)
+[Watch Gameplay](https://drive.google.com/file/d/11Xe_j-UdjIDMFr11hPGxHXltMWAWkyW-/view?usp=drive_link)
 
 ## Screenshots
 [View Screenshots](https://github.com/prashant2007n-collab/shadow-spine/tree/main/demoandscreenshots/screenshots)
