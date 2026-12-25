@@ -49,6 +49,9 @@ ouch_text = ""
 ouch_timer = 0
 marrow_flash_until = 0
 font = pygame.font.Font(None, 32)
+title_font = pygame.font.Font(None, 110)
+subtitle_font = pygame.font.Font(None, 42)
+button_font = pygame.font.Font(None, 38)
 score = 0
 health = 690
 max_health = 690
@@ -59,6 +62,8 @@ normal_spine_length = spine_length
 
 game_over = False
 game_won = False
+
+screen_state = "title"
 
 poison_berries = []
 bone_marrows = []
@@ -71,6 +76,92 @@ is_running = True
 
 while is_running:
     screen.fill((0, 0, 0))
+    if screen_state == "title":
+
+        title = title_font.render(
+            "MR. SPINEY",
+            True, (230, 230, 230)
+        )
+        screen.blit(title, title.get_rect(center=(640, 220)))
+
+        subtitle = subtitle_font.render(
+            "Your little nightmare awaits...",
+            True, (180, 180, 180)
+        )
+        screen.blit(subtitle, subtitle.get_rect(center=(640, 360)))
+
+        pygame.draw.circle(screen, (230, 220, 215), (640, 440), 45)
+        pygame.draw.circle(screen, (15, 15, 15), (625, 430), 8)
+        pygame.draw.circle(screen, (15, 15, 15), (655, 430), 8)
+
+        start_text = button_font.render(
+            "PRESS ENTER TO CONTINUE",
+            True, (255, 255, 255)
+        )
+
+        screen.blit(start_text, start_text.get_rect(center=(640, 570)))
+
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                is_running = False
+
+            elif event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_RETURN:
+                    screen_state = "instructions"
+
+        pygame.display.flip()
+        clock.tick(60)
+        continue
+
+    if screen_state == "instructions":
+
+        title = title_font.render(
+             "HOW TO PLAY",
+             True, (230, 220, 195)  
+        )
+        screen.blit(title, title.get_rect(center=(640, 130)))
+
+        instructions = [
+            "Move your mouse to guide Spiney.",
+            "Collect bones to increase your score.",
+            "Eat marrow to restore your health.",
+            "AVOID THE POISON BERRIES!",
+            "",
+            "Reach the target score to survive.",
+            "But remember... your pet might grow too powerful."        
+        ]
+
+        for i, line in enumerate(instructions):
+            color = (255, 70, 70) if "AVOID" in line else (230, 230, 230)
+
+            text = font.render(line, True, color)
+            screen.blit(text, text.get_rect(center=(640, 260 + i* 48)))
+
+        start_text = button_font.render(
+            "PRESS ENTER TO START", 
+            True, (255, 255, 255)
+        )
+        screen.blit(
+            start_text,
+            start_text.get_rect(center=(640, 650))
+        )
+
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                is_running = False
+        
+            elif event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_RETURN:
+                    screen_state = "playing"
+        
+                    current_time = pygame.time.get_ticks()
+                    last_mouse_pos = pygame.mouse.get_pos()
+                    last_mouse_activity = current_time
+        
+        pygame.display.flip()
+        clock.tick(60)
+        continue
+
 
     if game_over:
         for event in pygame.event.get():
@@ -547,6 +638,16 @@ while is_running:
 
     score_text = font.render(f"Score: {score}", True, (255, 255, 255)) 
     screen.blit(score_text, (20, 20))
+
+    target_text = font.render(
+        f"Target: {winning_score}",
+        True, (180, 180, 180)
+    )
+
+    screen.blit(
+        target_text, 
+        target_text.get_rect(topright=(1260, 20))
+    )
 
     bar_x = 20
     bar_y = 60
