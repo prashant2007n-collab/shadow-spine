@@ -52,7 +52,7 @@ font = pygame.font.Font(None, 32)
 score = 0
 health = 690
 max_health = 690
-winning_score = 1000
+winning_score = 6900
 damage_flash_until = 0
 shrink_until = 0
 normal_spine_length = spine_length
@@ -304,7 +304,7 @@ while is_running:
         )
 
         if distance < radius + 12:
-            health = max (0, health - 200)
+            health = max (0, health - 69)
             score = max(0, score - 20)
             poison_berries.remove(berry)
 
@@ -376,8 +376,6 @@ while is_running:
             )
 
             screen.blit(text_surface, text_rect)        
-
-
 
 
 
@@ -463,7 +461,46 @@ while is_running:
 
 
 
+    head_x = int(circle_x)
+    head_y = int(circle_y)
 
+    #skull
+    pygame.draw.ellipse(
+        screen, (255, 220, 195), 
+        (head_x- 28, head_y - 27, 56, 52)
+    )
+    #lower jaws
+    pygame.draw.arc(
+        screen, (255, 220, 195), 
+        (head_x - 20, head_y - 5, 40, 35), 
+        math.pi, 2*math.pi, 5
+    )
+
+    #eye sockets
+    pygame.draw.ellipse(
+        screen, (15, 15, 15), 
+        (head_x - 19, head_y - 10, 15, 20)
+    )
+
+    #red pupils
+    pygame.draw.circle(
+        screen, (255, 30, 30), 
+        (head_x - 11, head_y - 1), 4
+    )
+    pygame.draw.circle(
+        screen, (255, 30, 30), 
+        (head_x + 11, head_y - 1), 4
+    )
+
+    #nose cavity
+    pygame.draw.polygon(
+        screen, (20, 20, 20), 
+        [(head_x, head_y + 7),
+         (head_x - 5, head_y + 15),
+         (head_x + 5, head_y + 15)
+        ]
+    )
+    
 
     for berry in poison_berries:
         x, y = berry["pos"]
