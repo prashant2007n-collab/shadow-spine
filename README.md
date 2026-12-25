@@ -22,7 +22,7 @@ The idea is simple: take care of your little Spiney, collect bones, eat marrow a
 1. Clone this repository:
 
    ```bash
-   git clone YOUR_REPOSITORY_LINK
+   git clone https://github.com/prashant2007n-collab/shadow-spine.git
    ```
 
 2. Open the project folder:
