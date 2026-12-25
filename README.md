@@ -51,11 +51,11 @@ More updates may come in the future!
 
 ## Download
 
-[Download Mr. Spiney](dist/Mr Spiney.exe)
+[Download Mr. Spiney](https://drive.google.com/file/d/18KMw-6X1ieVtTd0iUQQEZabyfhzD09Kp/view?usp=drive_link)
 
 ## Demo
 
-[Watch Gameplay](YOUR_VIDEO_LINK)
+[Watch Gameplay](https://github.com/prashant2007n-collab/shadow-spine/tree/main/demoandscreenshots/screenshots)
 
 ## Screenshots
-[View Screenshots]()
+[View Screenshots](https://github.com/prashant2007n-collab/shadow-spine/tree/main/demoandscreenshots/screenshots)
